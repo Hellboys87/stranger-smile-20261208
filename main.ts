@@ -12,8 +12,9 @@
 //   a stranger could take the wrong way. It works for anyone, anywhere.
 //
 // The program reads the sentence from entry.txt next to this file,
-// validates it against the competition's rules, and writes it to
-// $MAKEFUN_OUTPUT_DIR/entry.txt (default /output).
+// validates it against the competition's rules — one sentence on a
+// single line, 1-280 characters, no links or wallet addresses — and
+// writes it to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output).
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -24,6 +25,14 @@ const source = join(here, "entry.txt");
 
 const raw = readFileSync(source, "utf8");
 const sentence = raw.trim();
+
+// Single line only: trimming hides leading/trailing blank lines, but an
+// entry.txt with a line break in the middle would still slip through —
+// the deliverable must be exactly one line, so reject any newline that
+// survives the trim.
+if (sentence.includes("\n") || sentence.includes("\r")) {
+  throw new Error("entry must be a single line (no line breaks)");
+}
 
 // The gate: 1 to 280 characters, and not only whitespace.
 if (sentence.length < 1 || sentence.length > 280) {
